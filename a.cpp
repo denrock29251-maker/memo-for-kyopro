@@ -1,20 +1,25 @@
 // https://github.com/denrock29251-maker/memo-for-kyopro/tree/main
+//コンパイルが遅くてもいいのならつける
+// #ifndef ONLINE_JUDGE
+// #define _GLIBCXX_DEBUG
+// #endif
 #include <bits/stdc++.h>
 using namespace std;
-#ifndef ONLINE_JUDGE
-#define _GLIBCXX_DEBUG
-#endif
 #include <atcoder/all>
 using namespace atcoder;
 using mint = modint998244353;
 using mint2 = modint1000000007;
+#include <ext/pb_ds/assoc_container.hpp>
+#include <ext/pb_ds/tree_policy.hpp>   // これが必要
+using namespace __gnu_pbds;
+template<typename T>
+using ordered_set = __gnu_pbds::tree<T, __gnu_pbds::null_type, std::less<T>,__gnu_pbds::rb_tree_tag,__gnu_pbds::tree_order_statistics_node_update>;
 #define rep(i, l, r) for(ll i = (l); i < (r); i++)
 #define drep(i, l, r) for(long long i = (r) - 1; i >= l; i--)
 #define nall(a) a.begin(), a.end()
-#define uniq(a)                       \
-{                                   \
-  sort(nall(a));                    \
-  a.erase(unique(nall(a)), a.end()) \
+#define uniq(a)  { \
+    sort(nall(a)); \
+    (a).erase(unique(nall(a)), (a).end()); \
 }
 #define upb(A, a) {(ll)upper_bound(nall(A), a) - A.begin()}
 #define lwb(A, a) {(ll)lower_bound(nall(A), a) - A.begin()}
@@ -60,16 +65,23 @@ bool kaibun(string &v) {
   }
   return true;
 }
-ll floor(ll x, ll m) {
+inline ll floor(ll x, ll m) {
   ll r = (x % m + m) % m;
   return (x - r) / m;
   // 負の数の割り算をしたいときに使う
   //-7/2=-4になるこれだったら
 }
+template <class T>
+inline void abswap(T &a,T &b){
+  if(a>b){
+    swap(a,b);
+  }
+}
 struct point {
   ll x, y;
 };
-long long cross(const point &a, const point &b) {
+//>0だったら、bはaから見て左側
+ll cross(const point &a, const point &b) {
   return a.x * b.y - a.y * b.x;
 }
 ll dot(ll ax, ll ay, ll bx, ll by) {
@@ -271,7 +283,7 @@ struct SegmentMap {
   }
 };
 template <typename Func>
-P binary(ll ok, ll ng, const Func &func) { // n以下の数を探すみたいなやつ改造して
+ll binary(ll ok, ll ng, const Func &func) { // n以下の数を探すみたいなやつ改造して
   ll mid;
   while(ok + 1 < ng) {
     mid = (ok + ng) / 2;
@@ -281,7 +293,8 @@ P binary(ll ok, ll ng, const Func &func) { // n以下の数を探すみたいな
       ng = mid;
     }
   }
-  return P{ok, ng};
+  //ok+1にするとngになるよ
+  return ok;
 }
 ll infinity = 3e18; // long long の上限(約 9.22×10^18）
 const int dx[] = {-1, 0, 1, 0, 1, 1, -1, -1};
@@ -348,8 +361,17 @@ bool isprime(ll n) { // 高速な素数判定
   }
   return true;
 }
-long long modpow(long long a, long long n, long long mod) { // 高速な累乗の余り
-  long long res = 1;
+__int128_t pow_(ll a,ll n){
+  __int128_t res = 1;
+  while(n>0){
+    if(n&1)res = res*a;
+    a = a*a;
+    n>>=1;
+  }
+  return res;
+}
+lll modpow(long long  a, long long n, lll mod) { // 高速な累乗の余り
+  lll res = 1;
   while(n > 0) {
     if(n & 1) res = res % mod * a % mod;
     a = a % mod * a % mod;
@@ -360,14 +382,15 @@ long long modpow(long long a, long long n, long long mod) { // 高速な累乗�
 const ll mod = 998244353;
 // const ll mod = 1000000007;
 // ここのmodは組み合わせ計算二も影響が出る
-const int MaxSize = 500002;
-vector<ll> fac(MaxSize); // n!(mod M)
-vector<ll> ifac(MaxSize);
+const int MaxSize = 3000002;
+vector<ll> fac(MaxSize+1); // n!(mod M)
+vector<ll> ifac(MaxSize+1);
 ll comb(ll a, ll b) // 組み合わせの計算初期化してから使う
 {
   if(a < 0 || b < 0) return 0;
   if(a == 0 && b == 0) return 1;
   if(a < b) return 0;
+  assert(a<=MaxSize);
   ll cur = ifac[a - b] * ifac[b] % mod;
   // 逆元だから乗算
   return cur * fac[a] % mod;
@@ -407,6 +430,17 @@ void cincout() {
   ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
   cout << fixed << setprecision(15);
+}
+__int128_t gcd_ (__int128_t a,__int128_t b){
+  assert(a>0);
+  assert(b>0);
+  if(a<b)swap(a,b);
+  while(b){
+    __int128_t r = a%b;
+    a = b;
+    b = r;
+  }
+  return a;
 }
 vector<ll> normalize(const string &str) {
   map<ll, ll> char_to_id;
@@ -564,6 +598,9 @@ struct vals_benri{
   ll id(ll b){
     return lower_bound(nall(s),b)-s.begin();
   }
+  ll id_u(ll b){
+    return upper_bound(nall(s),b)-s.begin();
+  }
 };
 vector<ll> dijkstra(const vector<vector<pair<ll, ll>>> &g, int s) {
   vector<ll> dist(g.size(), LLONG_MAX);
@@ -707,74 +744,73 @@ struct ki {
   }
   vector<vector<ll>> return_g() { return g; }
 };
-
-
-// struct s
-// {
-//     mint a, b;
-// };
-struct F {
-  ll x;
-  ll len;
+struct UnionFind{
+  //連結成分に直接加算できるやつ
+  //重み付きUnionFindとは少し違う
+  //add関数に手を加えるとよい
+  ll n;
+  vector<int>size_;
+  vector<ll>parent;
+  vector<ll>weight;
+  UnionFind(ll a){
+    n = a;
+    size_ = vector<int>(n,1);
+    parent = vector<ll>(n,-1);
+    weight = vector<ll>(n,0);
+  }
+  int find(int v){
+    if(parent[v]==-1)return v;
+    int pp = find(parent[v]);
+    parent[v] = pp;
+    return pp;
+  }
+  void merge(int u,int v){
+    u = find(u),v = find(v);
+    if(u==v)return;
+    if(size_[u]<size_[v])swap(u,v);
+    parent[v] = u,size_[u]+=size_[v],weight[u]+=weight[v];
+  }
+  int size(int u){return size_[find(u)];}
+  void add(int u){
+    u = find(u);
+    weight[u]++;
+    return;
+  }
+  vector<pair<vector<ll>,ll>> groups(){
+    vector<pair<vector<ll>,ll>>res;
+    vector<vector<ll>>cur(n);
+    rep(i,0,n){
+      cur[find(i)].push_back(i);
+    }
+    rep(i,0,n){
+      if(cur[i].empty())continue;
+      res.push_back(make_pair(cur[i],weight[i]));
+    }
+    return res;
+  }
 };
-ll op (ll a,ll b){
-  return min(a,b);
+
+struct F{
+  ll x;
+  ll xx;
+  ll y;
+  ll yy;
+};
+mint op (mint a,mint b){
+  return a*b;
 }
-ll e(){
-  return infinity;
-}
-F mapping (ll f,F x){
-  return F{x.x+f*x.len,x.len};
-}
-ll composition(ll f,ll g){
-  return f+g;
-}
-ll id (){
-  return 0;
+mint e(){
+  return 1;
 }
 ll target;
 bool fun(ll t)
 {
   return t < target;
 }
-bool cmp(pair<P,ll>a,pair<P,ll>b){
-  if(a.first.first==b.first.first){
-    return a.second<b.second;
-  }
-  return a.first.first>b.first.first;
+bool cmp (const ll &a,const ll &b){
+  return abs(a)<abs(b);
 }
-int main()
-{
-  //awc200 k問題
-  ll n,s;
-  cin>>n>>s;
-  vector<ll>a(n);
-  rep(i,0,n)cin>>a[i];
-  map<ll,vector<ll>>mp;
-  SegmentMap m;
-  rep(i,0,n){
-    mp[a[i]].push_back(i);
-  }
-  auto it = prev(mp.end());
-  ll mi = infinity;
-  bool ok = false;
-  while(true){
-    auto &v = it->second;
-    rep(i,0,v.size()){
-      m.insert(v[i],v[i]);
-    }
-    if(s<=m.max_size*it->first){
-      ok = true;
-      mi = min(mi,(s+it->first-1)/it->first);
-      break;
-    }
-    if(it==mp.begin())break;
-    it--;
-  }
-  if(!ok){
-    cout<<-1<<endl;
-  }
-  else {
-    cout<<mi<<endl;
-  }
+int main(){
+ 
 }
+//英小文字と英大文字の区別はつけよう
