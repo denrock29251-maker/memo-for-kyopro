@@ -1,8 +1,5 @@
 #include <bits/stdc++.h>
 using namespace std;
-#ifndef ONLINE_JUDGE
-#define _GLIBCXX_DEBUG
-#endif
 #include <atcoder/all>
 using namespace atcoder;
 using mint = modint998244353;
@@ -49,7 +46,7 @@ int main()
   ll len = 0;
   rep(ind,0,blocks){
     if(ind%2==0){
-      sort(qs[ind].rbegin(),qs[ind].rend(), [](const tuple<ll,ll,ll>& a, const tuple<ll,ll,ll>& b) {return get<2>(a) < get<2>(b);});
+      sort(qs[ind].begin(),qs[ind].end(), [](const tuple<ll,ll,ll>& a, const tuple<ll,ll,ll>& b) {return get<2>(a) > get<2>(b);});
     }
     else{
         sort(qs[ind].begin(),qs[ind].end(), [](const tuple<ll,ll,ll>& a, const tuple<ll,ll,ll>& b) {return get<2>(a) < get<2>(b);});
