@@ -123,7 +123,7 @@ ostream &operator<<(ostream &os,const Line2<T>&L){
   if(L.C>LLONG_MAX){
     cerr<<"値が大きすぎて出力できません"<<endl;
   }
-  os<<L.A<<' '<<L.B<<' '<<(ll)L.C;
+  os<<(ll)L.A<<' '<<(ll)L.B<<' '<<(ll)L.C;
   return os; 
 }
 //垂直二等分線 必ず格子点を通るという性質を用いて頑張る
